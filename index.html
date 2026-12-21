@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart BMS Dashboard</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mut:#6b7380;--bd:#e1e4e8;--ok:#1a9d55;--warn:#d99a00;--bad:#d93025;--acc:#2f6fed;--track:#e6e9ee}
+@media (prefers-color-scheme:dark){:root{--bg:#12151a;--card:#1b2027;--tx:#e8ebef;--mut:#8b95a3;--bd:#2a313b;--ok:#3ccf82;--warn:#f2b632;--bad:#ff6b5e;--acc:#6c9bff;--track:#2a313b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:1000px;margin-inline:auto}
+h1{font-size:18px;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px}
+.lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.big{font-size:28px;font-weight:600;margin-top:4px}
+.unit{font-size:13px;color:var(--mut);font-weight:400;margin-left:3px}
+.bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s,background .4s}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px;color:#fff;background:var(--mut)}
+.NORMAL{background:var(--ok)}.DEGRADED{background:var(--warn)}.FAILSAFE,.SHUTDOWN{background:var(--bad)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
+.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+.cell{display:flex;align-items:center;gap:10px;margin-top:10px}
+.cell b{width:28px}.cell .bar{flex:1;margin:0}.cell span{width:62px;text-align:right;font-variant-numeric:tabular-nums}
+input,select,button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{cursor:pointer;background:var(--acc);color:#fff;border:0}
+button.danger{background:var(--bad)}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--bd);padding:4px 8px;font-size:12px}
+.cfg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cfg input{flex:1;min-width:180px}
+.sum{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-word}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.err{color:var(--bad);font-size:12px;margin-top:6px;min-height:16px}
+.chart-wrap{margin-top:10px}
+.chart-wrap svg{width:100%;height:140px;display:block;background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:3px;border-radius:2px;display:inline-block}
+.hist-wrap{max-height:180px;overflow-y:auto;margin-top:8px;border:1px solid var(--bd);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd)}
+th{background:var(--bg);color:var(--mut);position:sticky;top:0;font-weight:600}
+tr:last-child td{border-bottom:0}
+.empty{color:var(--mut);text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ESP32-S3 Smart BMS</h1>
+  <div><span class="dot" id="dev"></span><span id="devTxt">not connected</span></div>
+</header>
+
+<div class="cfg">
+  <input id="token" type="password" placeholder="Blynk Auth Token" autocomplete="off">
+  <select id="server">
+    <option value="blynk.cloud">blynk.cloud</option>
+    <option value="blr1.blynk.cloud">blr1.blynk.cloud (Bangalore)</option>
+    <option value="fra1.blynk.cloud">fra1.blynk.cloud</option>
+    <option value="ny3.blynk.cloud">ny3.blynk.cloud</option>
+    <option value="sgp1.blynk.cloud">sgp1.blynk.cloud</option>
+    <option value="lon1.blynk.cloud">lon1.blynk.cloud</option>
+  </select>
+  <select id="rate">
+    <option value="1000">1 s</option><option value="2000" selected>2 s</option><option value="5000">5 s</option>
+  </select>
+  <button id="go">Connect</button>
+</div>
+<div class="err" id="err"></div>
+
+<div class="grid">
+  <div class="card"><div class="lbl">System state</div>
+    <div class="big"><span class="badge" id="state">--</span></div>
+    <div class="row"><span class="lbl">Relay</span><b id="relay">--</b></div>
+    <div class="row"><span class="lbl">Mode</span><b id="mode">--</b></div>
+    <div style="margin-top:12px"><button class="danger" id="reset">RESET (V9)</button></div>
+  </div>
+  <div class="card"><div class="lbl">State of charge</div>
+    <div class="big"><span id="soc">--</span><span class="unit">%</span></div>
+    <div class="bar"><i id="socBar"></i></div>
+    <div class="row"><span class="lbl">SoH</span><b><span id="soh">--</span> %</b></div>
+  </div>
+  <div class="card"><div class="lbl">Risk score</div>
+    <div class="big"><span id="risk">--</span><span class="unit">/ 100</span></div>
+    <div class="bar"><i id="riskBar"></i></div>
+    <div class="row"><span class="lbl">Imbalance</span><b><span id="imb">--</span> mV</b></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="lbl">Current</div><div class="big"><span id="cur">--</span><span class="unit">A</span></div></div>
+  <div class="card"><div class="lbl">Max temperature</div><div class="big"><span id="temp">--</span><span class="unit">°C</span></div></div>
+  <div class="card"><div class="lbl">Wi-Fi RSSI</div><div class="big"><span id="rssi">--</span><span class="unit">dBm</span></div></div>
+  <div class="card"><div class="lbl">Offline queue</div><div class="big"><span id="q">--</span><span class="unit">/ 24</span></div></div>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="card"><div class="lbl">Cell voltages</div><div id="cells"></div></div>
+  <div class="card"><div class="lbl">Analytics summary (V15)</div><div class="sum" id="sum" style="margin-top:8px">--</div>
+    <div class="lbl" style="margin-top:14px">Last update</div><div id="ts">--</div></div>
+</div>
+
+<!-- Task 6: Inline SVG Time-Series Trend Chart & Fault/State History -->
+<div class="grid" style="grid-template-columns:1fr">
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <div class="lbl">Live Trends (last 60 samples)</div>
+      <button class="ghost" id="clearChart">Clear</button>
+    </div>
+    <div class="chart-wrap">
+      <svg id="trendSvg" viewBox="0 0 600 140" preserveAspectRatio="none">
+        <line x1="0" y1="35" x2="600" y2="35" stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="0" y1="70" x2="600" y2="70" stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="0" y1="105" x2="600" y2="105" stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <polyline id="lineSoc"  fill="none" stroke="var(--acc)"  stroke-width="2" points=""/>
+        <polyline id="lineRisk" fill="none" stroke="var(--bad)"  stroke-width="2" points=""/>
+        <polyline id="lineImb"  fill="none" stroke="var(--warn)" stroke-width="2" points=""/>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--acc)"></i>SoC (0–100%)</span>
+      <span><i class="sw" style="background:var(--bad)"></i>Risk (0–100)</span>
+      <span><i class="sw" style="background:var(--warn)"></i>Imbalance (0–500 mV)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <div class="lbl">State &amp; Fault History</div>
+      <button class="ghost" id="clearHist">Clear</button>
+    </div>
+    <div class="hist-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>State</th><th>Relay</th><th>Details (V15)</th></tr></thead>
+        <tbody id="histBody"><tr><td colspan="4" class="empty">Waiting for state transitions...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- Virtual pin map (matches pushBlynk() in the firmware) ----
+// V0-V3 cells, V4 current, V5 Tmax, V6 SoC, V7 SoH, V8 "STATE | RELAY",
+// V9 reset (write), V10 risk, V11 imbalance mV, V12 RSSI, V13 queue, V14 LIVE/REPLAY, V15 summary
+const PINS=['v0','v1','v2','v3','v4','v5','v6','v7','v8','v10','v11','v12','v13','v14','v15'];
+const $=id=>document.getElementById(id);
+let timer=null;
+
+// Trend & history buffers
+const MAX_PTS=60, MAX_HIST=30;
+const histSoc=[], histRisk=[], histImb=[];
+let lastState=null, lastRelay=null, lastSum=null, histRows=[];
+
+// Build cell rows
+const cellsEl=$('cells');
+for(let i=0;i<4;i++){cellsEl.insertAdjacentHTML('beforeend',`<div class="cell"><b>C${i+1}</b><div class="bar"><i id="cb${i}"></i></div><span id="cv${i}">--</span></div>`);}
+
+// Remember settings
+try{
+  $('token').value=localStorage.getItem('bms_token')||'';
+  $('server').value=localStorage.getItem('bms_server')||'blynk.cloud';
+}catch(e){}
+
+const base=()=>`https://${$('server').value}/external/api`;
+const num=(v,d=1)=>{const n=parseFloat(v);return isNaN(n)?'--':n.toFixed(d)};
+function setBar(id,pct,color){const e=$(id);e.style.width=Math.max(0,Math.min(100,pct))+'%';if(color)e.style.background=color}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+
+function toPoints(arr, maxVal){
+  if(arr.length<2) return '';
+  const step=600/(MAX_PTS-1);
+  return arr.map((v,i)=>{
+    const x=(i*step).toFixed(1);
+    const clamped=Math.max(0,Math.min(maxVal,isNaN(v)?0:v));
+    const y=(135-(clamped/maxVal)*130).toFixed(1);
+    return `${x},${y}`;
+  }).join(' ');
+}
+
+function updateChart(soc, risk, imb){
+  histSoc.push(soc); histRisk.push(risk); histImb.push(imb);
+  if(histSoc.length>MAX_PTS){histSoc.shift();histRisk.shift();histImb.shift();}
+  $('lineSoc').setAttribute('points', toPoints(histSoc, 100));
+  $('lineRisk').setAttribute('points', toPoints(histRisk, 100));
+  $('lineImb').setAttribute('points', toPoints(histImb, 500));
+}
+
+function renderHist(){
+  const tb=$('histBody');
+  if(!histRows.length){tb.innerHTML='<tr><td colspan="4" class="empty">Waiting for state transitions...</td></tr>';return;}
+  tb.innerHTML=histRows.map(r=>`<tr><td>${r.t}</td><td><span class="badge ${r.st}" style="font-size:11px;padding:2px 7px">${r.st}</span></td><td>${r.rl}</td><td class="sum">${r.sum}</td></tr>`).join('');
+}
+
+function logEvent(st, rl, sum){
+  if(st===lastState && rl===lastRelay && sum===lastSum) return;
+  lastState=st; lastRelay=rl; lastSum=sum;
+  histRows.unshift({t:new Date().toLocaleTimeString(), st, rl, sum});
+  if(histRows.length>MAX_HIST) histRows.pop();
+  renderHist();
+}
+
+async function poll(){
+  const t=$('token').value.trim(); if(!t) return;
+  try{
+    const [hw,data]=await Promise.all([
+      fetch(`${base()}/isHardwareConnected?token=${t}`).then(r=>r.text()),
+      fetch(`${base()}/get?token=${t}&${PINS.join('&')}`).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status+' — check token/server');return r.json()})
+    ]);
+    $('err').textContent='';
+    const on=hw.trim()==='true';
+    $('dev').className='dot '+(on?'on':'off'); $('devTxt').textContent=on?'device online':'device offline';
+
+    for(let i=0;i<4;i++){
+      const v=parseFloat(data['v'+i]);
+      $('cv'+i).textContent=num(v,3)+' V';
+      const pct=(v-2.8)/(4.25-2.8)*100;
+      setBar('cb'+i,pct,v>4.15||v<3.0?css('--bad'):v>4.1||v<3.1?css('--warn'):css('--ok'));
+    }
+    $('cur').textContent=num(data.v4);
+    $('temp').textContent=num(data.v5);
+    const soc=parseFloat(data.v6);
+    $('soc').textContent=num(soc); setBar('socBar',soc,css('--acc'));
+    $('soh').textContent=num(data.v7,0);
+    const [st,rl]=String(data.v8||'-- | --').split('|').map(s=>s.trim());
+    $('state').textContent=st; $('state').className='badge '+st; $('relay').textContent=rl||'--';
+    const rk=parseFloat(data.v10);
+    $('risk').textContent=num(rk,0); setBar('riskBar',rk,rk>66?css('--bad'):rk>33?css('--warn'):css('--ok'));
+    const imb=parseFloat(data.v11);
+    $('imb').textContent=num(imb,0);
+    $('rssi').textContent=num(data.v12,0);
+    $('q').textContent=num(data.v13,0);
+    $('mode').textContent=data.v14||'--';
+    const sum=data.v15||'--';
+    $('sum').textContent=sum;
+    $('ts').textContent=new Date().toLocaleTimeString();
+
+    updateChart(soc, rk, imb);
+    logEvent(st, rl||'--', sum);
+  }catch(e){
+    $('err').textContent='Error: '+e.message;
+    $('dev').className='dot off'; $('devTxt').textContent='no link';
+  }
+}
+
+$('go').onclick=()=>{
+  try{localStorage.setItem('bms_token',$('token').value.trim());localStorage.setItem('bms_server',$('server').value)}catch(e){}
+  clearInterval(timer); poll(); timer=setInterval(poll,+$('rate').value);
+};
+$('rate').onchange=()=>{if(timer){clearInterval(timer);timer=setInterval(poll,+$('rate').value)}};
+$('reset').onclick=async()=>{
+  const t=$('token').value.trim(); if(!t) return;
+  if(!window.__armed){window.__armed=true;$('reset').textContent='Click again to confirm';setTimeout(()=>{window.__armed=false;$('reset').textContent='RESET (V9)'},3000);return}
+  window.__armed=false;$('reset').textContent='RESET (V9)';
+  try{await fetch(`${base()}/update?token=${t}&v9=1`);}catch(e){$('err').textContent='Reset failed: '+e.message}
+};
+$('clearChart').onclick=()=>{histSoc.length=0;histRisk.length=0;histImb.length=0;['lineSoc','lineRisk','lineImb'].forEach(id=>$(id).setAttribute('points',''));};
+$('clearHist').onclick=()=>{histRows=[];lastState=null;lastRelay=null;lastSum=null;renderHist();};
+if($('token').value) $('go').click();
+</script>
+</body>
+</html>

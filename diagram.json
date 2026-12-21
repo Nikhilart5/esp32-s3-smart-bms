@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "author": "BMS",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-s3-devkitc-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-relay-module",
+      "id": "kmain",
+      "top": 86.6,
+      "left": 278.4,
+      "attrs": { "transistor": "npn" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "c1",
+      "top": -71.6,
+      "left": -620,
+      "rotate": 270,
+      "attrs": { "value": "841" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "c1t",
+      "top": -153.6,
+      "left": -537.6,
+      "attrs": { "text": "Cell 1" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "c2",
+      "top": -71.6,
+      "left": -552.8,
+      "rotate": 270,
+      "attrs": { "value": "841" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "c2t",
+      "top": -153.6,
+      "left": -470.4,
+      "attrs": { "text": "Cell 2" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "c3",
+      "top": -71.6,
+      "left": -485.6,
+      "rotate": 270,
+      "attrs": { "value": "841" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "c3t",
+      "top": -153.6,
+      "left": -403.2,
+      "attrs": { "text": "Cell 3" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "c4",
+      "top": -71.6,
+      "left": -418.4,
+      "rotate": 270,
+      "attrs": { "value": "841" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "c4t",
+      "top": -153.6,
+      "left": -336,
+      "attrs": { "text": "Cell 4" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "amp",
+      "top": -71.6,
+      "left": -322.4,
+      "rotate": 270,
+      "attrs": { "value": "512" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "ampt",
+      "top": -153.6,
+      "left": -249.6,
+      "attrs": { "text": "Current" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "isor",
+      "top": -71.6,
+      "left": -236,
+      "rotate": 270,
+      "attrs": { "value": "900" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "isort",
+      "top": -153.6,
+      "left": -163.2,
+      "attrs": { "text": "Isolation" }
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "t1",
+      "top": 108.2,
+      "left": -461.4,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "t2",
+      "top": -237.4,
+      "left": -471,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -170,
+      "left": 0,
+      "attrs": { "i2cAddress": "0x3c" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "g",
+      "top": 15.6,
+      "left": 147.8,
+      "attrs": { "color": "green", "label": "OK" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "y",
+      "top": 15.6,
+      "left": 195.8,
+      "attrs": { "color": "yellow", "label": "WARN" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "r",
+      "top": 15.6,
+      "left": 243.8,
+      "attrs": { "color": "red", "label": "FAULT" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "fan",
+      "top": 15.6,
+      "left": 291.8,
+      "attrs": { "color": "blue", "label": "FAN" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "pre",
+      "top": 15.6,
+      "left": 339.8,
+      "attrs": { "color": "white", "label": "PRECHG" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "main",
+      "top": 15.6,
+      "left": 387.8,
+      "attrs": { "color": "orange", "label": "MAIN" }
+    },
+    { "type": "wokwi-buzzer", "id": "bz", "top": -160.8, "left": 357, "attrs": {} },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "next",
+      "top": -147.4,
+      "left": 163.2,
+      "attrs": { "color": "blue", "label": "Next page" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "rst",
+      "top": -147.4,
+      "left": 249.6,
+      "attrs": { "color": "red", "label": "Reset fault" }
+    },
+    { "type": "wokwi-slide-switch", "id": "weld", "top": -34, "left": 300.7, "attrs": {} },
+    {
+      "type": "wokwi-text",
+      "id": "weldt",
+      "top": -28.8,
+      "left": 345.6,
+      "attrs": { "text": "Weld fault" }
+    },
+    { "type": "wokwi-slide-switch", "id": "can", "top": -34, "left": 233.5, "attrs": {} },
+    {
+      "type": "wokwi-text",
+      "id": "cant",
+      "top": -28.8,
+      "left": 163.2,
+      "attrs": { "text": "CAN loss" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "kmain:VCC", "esp:5V", "red", [] ],
+    [ "kmain:GND", "esp:GND.1", "black", [] ],
+    [ "kmain:IN", "esp:38", "green", [] ],
+    [ "kmain:COM", "esp:3V3.1", "orange", [ "h30", "v46.6", "h-417.32" ] ],
+    [ "kmain:NO", "esp:41", "blue", [ "h20.4", "v55.8", "h-321.37" ] ],
+    [ "c1:VCC", "esp:3V3.1", "red", [] ],
+    [ "c1:GND", "esp:GND.1", "black", [ "h441.6", "v350.18" ] ],
+    [ "c1:SIG", "esp:1", "green", [] ],
+    [ "c2:VCC", "esp:3V3.1", "red", [] ],
+    [ "c2:GND", "esp:GND.1", "black", [ "h374.4", "v350.18" ] ],
+    [ "c2:SIG", "esp:2", "green", [] ],
+    [ "c3:VCC", "esp:3V3.1", "red", [] ],
+    [ "c3:GND", "esp:GND.1", "black", [ "h307.2", "v350.18" ] ],
+    [ "c3:SIG", "esp:4", "green", [] ],
+    [ "c4:VCC", "esp:3V3.1", "red", [] ],
+    [ "c4:GND", "esp:GND.1", "black", [ "h240", "v350.18" ] ],
+    [ "c4:SIG", "esp:5", "green", [] ],
+    [ "amp:VCC", "esp:3V3.1", "red", [] ],
+    [ "amp:GND", "esp:GND.1", "black", [ "h144", "v350.18" ] ],
+    [ "amp:SIG", "esp:6", "green", [] ],
+    [ "isor:VCC", "esp:3V3.1", "red", [] ],
+    [ "isor:GND", "esp:GND.1", "black", [ "h57.6", "v350.18" ] ],
+    [ "isor:SIG", "esp:9", "green", [] ],
+    [ "t1:VCC", "esp:3V3.1", "red", [] ],
+    [ "t1:GND", "esp:GND.1", "black", [] ],
+    [ "t1:OUT", "esp:7", "green", [] ],
+    [ "t2:VCC", "esp:3V3.1", "red", [ "h268.8", "v230.58" ] ],
+    [ "t2:GND", "esp:GND.1", "black", [ "h307.2", "v441.78" ] ],
+    [ "t2:OUT", "esp:8", "green", [ "h259.2", "v326.48" ] ],
+    [ "oled:VCC", "esp:3V3.1", "red", [ "v-28.46", "h-66.82", "v220.98" ] ],
+    [ "oled:GND", "esp:GND.1", "black", [ "v-18.86", "h-47.77", "v412.98" ] ],
+    [ "oled:SDA", "esp:17", "green", [ "v-47.66", "h-124.5", "v326.58" ] ],
+    [ "oled:SCL", "esp:18", "yellow", [ "v-38.06", "h-95.47", "v326.58" ] ],
+    [ "g:A", "esp:10", "green", [] ],
+    [ "g:C", "esp:GND.1", "black", [] ],
+    [ "y:A", "esp:11", "green", [] ],
+    [ "y:C", "esp:GND.1", "black", [] ],
+    [ "r:A", "esp:12", "green", [] ],
+    [ "r:C", "esp:GND.1", "black", [] ],
+    [ "fan:A", "esp:14", "green", [] ],
+    [ "fan:C", "esp:GND.1", "black", [] ],
+    [ "pre:A", "esp:15", "green", [] ],
+    [ "pre:C", "esp:GND.1", "black", [] ],
+    [ "main:A", "esp:16", "green", [] ],
+    [ "main:C", "esp:GND.1", "black", [] ],
+    [ "bz:2", "esp:13", "green", [ "v9.6", "h-388.92" ] ],
+    [ "bz:1", "esp:GND.1", "black", [ "v19.2", "h-378.92" ] ],
+    [ "next:1.l", "esp:21", "green", [ "h-38.4", "v326.58" ] ],
+    [ "next:2.l", "esp:GND.1", "black", [ "v38.6", "h-158.12" ] ],
+    [ "rst:1.l", "esp:47", "green", [ "v67.2", "h-158.17" ] ],
+    [ "rst:2.l", "esp:GND.1", "black", [ "h-9.6", "v57.8", "h-234.92" ] ],
+    [ "weld:2", "esp:39", "green", [] ],
+    [ "weld:3", "esp:GND.1", "black", [] ],
+    [ "can:2", "esp:40", "green", [] ],
+    [ "can:3", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
