@@ -6,7 +6,7 @@ A dual-core, deterministic **4S Li-ion Smart BMS** built on the **ESP32-S3 DevKi
 
 ## Live Links
 - **Live Analytics Dashboard (GitHub Pages):** https://nikhilart5.github.io/esp32-s3-smart-bms/
-- **Wokwi Simulation:** [`PASTE_YOUR_WOKWI_SHARE_LINK_HERE`](https://wokwi.com/projects/484033294018232321)
+- **Wokwi Simulation:** [`WOKWI_PROJECT_LINK`](https://wokwi.com/projects/484033294018232321)
 
 ---
 
