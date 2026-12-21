@@ -836,7 +836,7 @@ void loop() {
     if (b.tMax > 35.0f) fanOn = true; else if (b.tMax < 32.0f) fanOn = false;
     analogWrite(FAN, fanOn ? constrain(map((long)b.tMax, 35, 55, 100, 255), 100, 255) : 0);
 
-    // Task 6 analytics: risk every cycle, text only at 2 Hz (no heap churn, no String)
+    //  analytics: risk every cycle, text only at 2 Hz (no heap churn, no String)
     g_risk = (uint8_t)computeRisk(b, fsm);
     if (now - tText >= 500) {
       tText = now;
