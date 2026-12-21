@@ -10,6 +10,7 @@
 #define BLYNK_TEMPLATE_NAME "BMS"
 #define BLYNK_AUTH_TOKEN    "YourToken"     // Paste your (regenerated) Auth Token
 
+// ===================== COMPILE-TIME SCALING CONSTANTS ==============
 #define NUM_CELLS         4      // Change to 8, 12, or 16 to scale pack
 #define ENABLE_BLYNK      1      // Set 0 for pure offline Wokwi serial testing
 #define SIM_ADC_DITHER    1      // Wokwi ADC is noise-free; add +/-3 mV dither so
