@@ -101,7 +101,7 @@ tr:last-child td{border-bottom:0}
     <div class="lbl" style="margin-top:14px">Last update</div><div id="ts">--</div></div>
 </div>
 
-<!-- Task 6: Inline SVG Time-Series Trend Chart & Fault/State History -->
+<!-- Inline SVG Time-Series Trend Chart & Fault/State History -->
 <div class="grid" style="grid-template-columns:1fr">
   <div class="card">
     <div class="row" style="margin-top:0">
@@ -109,10 +109,22 @@ tr:last-child td{border-bottom:0}
       <button class="ghost" id="clearChart">Clear</button>
     </div>
     <div class="chart-wrap">
-      <svg id="trendSvg" viewBox="0 0 600 140" preserveAspectRatio="none">
-        <line x1="0" y1="35" x2="600" y2="35" stroke="var(--bd)" stroke-dasharray="4 4"/>
-        <line x1="0" y1="70" x2="600" y2="70" stroke="var(--bd)" stroke-dasharray="4 4"/>
-        <line x1="0" y1="105" x2="600" y2="105" stroke="var(--bd)" stroke-dasharray="4 4"/>
+     <svg id="trendSvg" viewBox="0 0 600 140" preserveAspectRatio="none">
+        <!-- Y-axis labels (0 to 100) -->
+        <text x="28" y="10"  fill="var(--mut)" font-size="10" text-anchor="end">100</text>
+        <text x="28" y="42"  fill="var(--mut)" font-size="10" text-anchor="end">75</text>
+        <text x="28" y="74"  fill="var(--mut)" font-size="10" text-anchor="end">50</text>
+        <text x="28" y="106" fill="var(--mut)" font-size="10" text-anchor="end">25</text>
+        <text x="28" y="138" fill="var(--mut)" font-size="10" text-anchor="end">0</text>
+
+        <!-- Horizontal dashed gridlines -->
+        <line x1="34" y1="6"   x2="600" y2="6"   stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="34" y1="38"  x2="600" y2="38"  stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="34" y1="70"  x2="600" y2="70"  stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="34" y1="102" x2="600" y2="102" stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="34" y1="134" x2="600" y2="134" stroke="var(--bd)" stroke-dasharray="4 4"/>
+
+        <!-- Trend lines -->
         <polyline id="lineSoc"  fill="none" stroke="var(--acc)"  stroke-width="2" points=""/>
         <polyline id="lineRisk" fill="none" stroke="var(--bad)"  stroke-width="2" points=""/>
         <polyline id="lineImb"  fill="none" stroke="var(--warn)" stroke-width="2" points=""/>
@@ -169,11 +181,12 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
 
 function toPoints(arr, maxVal){
   if(arr.length<2) return '';
-  const step=600/(MAX_PTS-1);
+  const padL=34, plotW=600-padL;
+  const step=plotW/(MAX_PTS-1);
   return arr.map((v,i)=>{
-    const x=(i*step).toFixed(1);
+    const x=(padL+i*step).toFixed(1);
     const clamped=Math.max(0,Math.min(maxVal,isNaN(v)?0:v));
-    const y=(135-(clamped/maxVal)*130).toFixed(1);
+    const y=(134-(clamped/maxVal)*128).toFixed(1);
     return `${x},${y}`;
   }).join(' ');
 }
