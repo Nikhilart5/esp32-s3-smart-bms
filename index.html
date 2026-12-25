@@ -8,43 +8,58 @@
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mut:#6b7380;--bd:#e1e4e8;--ok:#1a9d55;--warn:#d99a00;--bad:#d93025;--acc:#2f6fed;--track:#e6e9ee}
 @media (prefers-color-scheme:dark){:root{--bg:#12151a;--card:#1b2027;--tx:#e8ebef;--mut:#8b95a3;--bd:#2a313b;--ok:#3ccf82;--warn:#f2b632;--bad:#ff6b5e;--acc:#6c9bff;--track:#2a313b}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:1000px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif;padding:16px;max-width:1040px;margin-inline:auto}
 h1{font-size:18px;margin:0}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px}
 .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.big{font-size:28px;font-weight:600;margin-top:4px}
+.big{font-size:28px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
 .unit{font-size:13px;color:var(--mut);font-weight:400;margin-left:3px}
+.sub{font-size:12px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
 .bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:8px}
-.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s,background .4s}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s,background .35s}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px;color:#fff;background:var(--mut)}
-.NORMAL{background:var(--ok)}.DEGRADED{background:var(--warn)}.FAILSAFE,.SHUTDOWN{background:var(--bad)}
+.NORMAL{background:var(--ok)}.DEGRADED{background:var(--warn)}.FAILSAFE{background:#ff6d00}.SHUTDOWN{background:var(--bad)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
 .dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
-.cell{display:flex;align-items:center;gap:10px;margin-top:10px}
-.cell b{width:28px}.cell .bar{flex:1;margin:0}.cell span{width:62px;text-align:right;font-variant-numeric:tabular-nums}
+.cell{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cell .cid{width:54px;font-weight:600;display:flex;align-items:center;gap:4px}
+.tag{font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px;color:#fff}
+.tag.w{background:var(--warn)}.tag.s{background:var(--acc)}
+.cell .bar{flex:1;margin:0}
+.cell .val{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
+.chip.fault{border-color:var(--bad);color:var(--bad)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
 input,select,button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-button{cursor:pointer;background:var(--acc);color:#fff;border:0}
+button{cursor:pointer;background:var(--acc);color:#fff;border:0;font-weight:500}
+button.warn{background:var(--warn);color:#111}
 button.danger{background:var(--bad)}
 button.ghost{background:transparent;color:var(--mut);border:1px solid var(--bd);padding:4px 8px;font-size:12px}
-.cfg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button:disabled{opacity:.6;cursor:not-allowed}
+.cfg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .cfg input{flex:1;min-width:180px}
-.sum{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-word}
-.row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
-.err{color:var(--bad);font-size:12px;margin-top:6px;min-height:16px}
-.chart-wrap{margin-top:10px}
-.chart-wrap svg{width:100%;height:140px;display:block;background:var(--bg);border:1px solid var(--bd);border-radius:8px}
-.chart-wrap svg text{font-family:system-ui,sans-serif;dominant-baseline:middle}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.sum{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-word}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.err{color:var(--bad);font-size:12px;margin-bottom:8px;min-height:16px}
+.note{color:var(--ok);font-size:12px;margin-top:6px;min-height:16px}
+.chart-box{display:grid;grid-template-columns:30px 1fr 34px;gap:6px;align-items:stretch;margin-top:10px}
+.yaxis{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums;padding:0;line-height:1}
+.yaxis.left{text-align:right}
+.yaxis.right{text-align:left;color:var(--warn)}
+.chart-box svg{width:100%;height:140px;display:block;background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
-.sw{width:10px;height:3px;border-radius:2px;display:inline-block}
-.hist-wrap{max-height:180px;overflow-y:auto;margin-top:8px;border:1px solid var(--bd);border-radius:8px}
+.sw{width:12px;height:3px;border-radius:2px;display:inline-block}
+.hist-wrap{max-height:200px;overflow-y:auto;margin-top:8px;border:1px solid var(--bd);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd)}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
 th{background:var(--bg);color:var(--mut);position:sticky;top:0;font-weight:600}
 tr:last-child td{border-bottom:0}
 .empty{color:var(--mut);text-align:center;padding:12px}
+.ok-txt{color:var(--ok)}.warn-txt{color:var(--warn)}.bad-txt{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -58,219 +73,451 @@ tr:last-child td{border-bottom:0}
   <select id="server">
     <option value="blynk.cloud">blynk.cloud</option>
     <option value="blr1.blynk.cloud">blr1.blynk.cloud (Bangalore)</option>
-    <option value="fra1.blynk.cloud">fra1.blynk.cloud</option>
-    <option value="ny3.blynk.cloud">ny3.blynk.cloud</option>
-    <option value="sgp1.blynk.cloud">sgp1.blynk.cloud</option>
-    <option value="lon1.blynk.cloud">lon1.blynk.cloud</option>
+    <option value="sgp1.blynk.cloud">sgp1.blynk.cloud (Singapore)</option>
+    <option value="fra1.blynk.cloud">fra1.blynk.cloud (Frankfurt)</option>
+    <option value="lon1.blynk.cloud">lon1.blynk.cloud (London)</option>
+    <option value="ny3.blynk.cloud">ny3.blynk.cloud (New York)</option>
   </select>
   <select id="rate">
-    <option value="1000">1 s</option><option value="2000" selected>2 s</option><option value="5000">5 s</option>
+    <option value="1000">1 s</option>
+    <option value="2000" selected>2 s</option>
+    <option value="5000">5 s</option>
   </select>
   <button id="go">Connect</button>
 </div>
 <div class="err" id="err"></div>
 
 <div class="grid">
-  <div class="card"><div class="lbl">System state</div>
+  <div class="card">
+    <div class="lbl">System state (V8)</div>
     <div class="big"><span class="badge" id="state">--</span></div>
     <div class="row"><span class="lbl">Relay</span><b id="relay">--</b></div>
-    <div class="row"><span class="lbl">Mode</span><b id="mode">--</b></div>
-    <div style="margin-top:12px"><button class="danger" id="reset">RESET (V9)</button></div>
+    <div class="row"><span class="lbl">Mode (V14)</span><b id="mode">--</b></div>
+    <div style="margin-top:10px"><button class="danger" id="cmdBtn">ACK / RESET (V9)</button></div>
+    <div class="note" id="cmdNote"></div>
   </div>
-  <div class="card"><div class="lbl">State of charge</div>
+  <div class="card">
+    <div class="lbl">State of charge (V6)</div>
     <div class="big"><span id="soc">--</span><span class="unit">%</span></div>
     <div class="bar"><i id="socBar"></i></div>
-    <div class="row"><span class="lbl">SoH</span><b><span id="soh">--</span> %</b></div>
+    <div class="row"><span class="lbl">SoH (V7)</span><b><span id="soh">--</span></b></div>
+    <div class="row"><span class="lbl">Pack (C1–C4)</span><b id="vpack">--</b></div>
   </div>
-  <div class="card"><div class="lbl">Risk score</div>
+  <div class="card">
+    <div class="lbl">Risk score · 60 s (V10)</div>
     <div class="big"><span id="risk">--</span><span class="unit">/ 100</span></div>
     <div class="bar"><i id="riskBar"></i></div>
-    <div class="row"><span class="lbl">Imbalance</span><b><span id="imb">--</span> mV</b></div>
+    <div class="row"><span class="lbl">Imbalance (V11)</span><b id="imb">--</b></div>
   </div>
 </div>
 
 <div class="grid">
-  <div class="card"><div class="lbl">Current</div><div class="big"><span id="cur">--</span><span class="unit">A</span></div></div>
-  <div class="card"><div class="lbl">Max temperature</div><div class="big"><span id="temp">--</span><span class="unit">°C</span></div></div>
-  <div class="card"><div class="lbl">Wi-Fi RSSI</div><div class="big"><span id="rssi">--</span><span class="unit">dBm</span></div></div>
-  <div class="card"><div class="lbl">Offline queue</div><div class="big"><span id="q">--</span><span class="unit">/ 24</span></div></div>
+  <div class="card">
+    <div class="lbl">Current (V4)</div>
+    <div class="big"><span id="cur">--</span><span class="unit">A</span></div>
+    <div class="sub">Est. Power (C1–C4): <b id="pwr">--</b></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Max temperature (V5)</div>
+    <div class="big"><span id="temp">--</span><span class="unit">°C</span></div>
+    <div class="sub">Warn 50 °C · Crit 60 °C</div>
+  </div>
+  <div class="card">
+    <div class="lbl">Wi-Fi RSSI (V12 / V16)</div>
+    <div class="big"><span id="rssi">--</span><span class="unit">dBm</span></div>
+    <div class="sub" id="wifiHealth">--</div>
+  </div>
+  <div class="card">
+    <div class="lbl">Offline queue (V13)</div>
+    <div class="big"><span id="q">--</span><span class="unit">/ 24</span></div>
+    <div class="bar"><i id="qBar"></i></div>
+  </div>
 </div>
 
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-  <div class="card"><div class="lbl">Cell voltages</div><div id="cells"></div></div>
-  <div class="card"><div class="lbl">Analytics summary (V15)</div><div class="sum" id="sum" style="margin-top:8px">--</div>
-    <div class="lbl" style="margin-top:14px">Last update</div><div id="ts">--</div></div>
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <div class="lbl">Cell voltages (V0–V3)</div>
+      <div class="sub" id="wsPair" style="margin:0">--</div>
+    </div>
+    <div id="cells"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Analytics summary (V15)</div>
+    <div class="sum" id="sum" style="margin-top:6px">--</div>
+    <div class="lbl" style="margin-top:12px">Recent faults (V17)</div>
+    <div class="chips" id="faultChips"><span class="chip">NONE</span></div>
+    <div class="row" style="margin-top:12px">
+      <span class="lbl">Last poll</span><span id="ts" class="sub" style="margin:0">--</span>
+    </div>
+  </div>
 </div>
 
-<!-- Inline SVG Time-Series Trend Chart & Fault/State History -->
 <div class="grid" style="grid-template-columns:1fr">
   <div class="card">
     <div class="row" style="margin-top:0">
       <div class="lbl">Live Trends (last 60 samples)</div>
       <button class="ghost" id="clearChart">Clear</button>
     </div>
-    <div class="chart-wrap">
-     <svg id="trendSvg" viewBox="0 0 600 140" preserveAspectRatio="none">
-        <!-- Y-axis labels (0 to 100) -->
-        <text x="28" y="10"  fill="var(--mut)" font-size="10" text-anchor="end">100</text>
-        <text x="28" y="42"  fill="var(--mut)" font-size="10" text-anchor="end">75</text>
-        <text x="28" y="74"  fill="var(--mut)" font-size="10" text-anchor="end">50</text>
-        <text x="28" y="106" fill="var(--mut)" font-size="10" text-anchor="end">25</text>
-        <text x="28" y="138" fill="var(--mut)" font-size="10" text-anchor="end">0</text>
-
-        <!-- Horizontal dashed gridlines -->
-        <line x1="34" y1="6"   x2="600" y2="6"   stroke="var(--bd)" stroke-dasharray="4 4"/>
-        <line x1="34" y1="38"  x2="600" y2="38"  stroke="var(--bd)" stroke-dasharray="4 4"/>
-        <line x1="34" y1="70"  x2="600" y2="70"  stroke="var(--bd)" stroke-dasharray="4 4"/>
-        <line x1="34" y1="102" x2="600" y2="102" stroke="var(--bd)" stroke-dasharray="4 4"/>
-        <line x1="34" y1="134" x2="600" y2="134" stroke="var(--bd)" stroke-dasharray="4 4"/>
-
-        <!-- Trend lines -->
-        <polyline id="lineSoc"  fill="none" stroke="var(--acc)"  stroke-width="2" points=""/>
-        <polyline id="lineRisk" fill="none" stroke="var(--bad)"  stroke-width="2" points=""/>
-        <polyline id="lineImb"  fill="none" stroke="var(--warn)" stroke-width="2" points=""/>
+    <div class="chart-box">
+      <div class="yaxis left"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+      <svg id="trendSvg" viewBox="0 0 600 128" preserveAspectRatio="none">
+        <line x1="0" y1="4"   x2="600" y2="4"   stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="0" y1="34"  x2="600" y2="34"  stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="0" y1="64"  x2="600" y2="64"  stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="0" y1="94"  x2="600" y2="94"  stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <line x1="0" y1="124" x2="600" y2="124" stroke="var(--bd)" stroke-dasharray="4 4"/>
+        <path id="lineSoc"  fill="none" stroke="var(--acc)"  stroke-width="2" vector-effect="non-scaling-stroke" d=""/>
+        <path id="lineRisk" fill="none" stroke="var(--bad)"  stroke-width="2" vector-effect="non-scaling-stroke" d=""/>
+        <path id="lineImb"  fill="none" stroke="var(--warn)" stroke-width="2" vector-effect="non-scaling-stroke" d=""/>
       </svg>
+      <div class="yaxis right"><span>500</span><span>375</span><span>250</span><span>125</span><span>0</span></div>
     </div>
     <div class="legend">
-      <span><i class="sw" style="background:var(--acc)"></i>SoC (0–100%)</span>
-      <span><i class="sw" style="background:var(--bad)"></i>Risk (0–100)</span>
-      <span><i class="sw" style="background:var(--warn)"></i>Imbalance (0–500 mV)</span>
+      <span><i class="sw" style="background:var(--acc)"></i>SoC (0–100%, left axis)</span>
+      <span><i class="sw" style="background:var(--bad)"></i>Risk (0–100, left axis)</span>
+      <span><i class="sw" style="background:var(--warn)"></i>Imbalance (0–500 mV, right axis)</span>
     </div>
   </div>
 
   <div class="card">
     <div class="row" style="margin-top:0">
-      <div class="lbl">State &amp; Fault History</div>
+      <div class="lbl">State, Relay &amp; Fault Transitions</div>
       <button class="ghost" id="clearHist">Clear</button>
     </div>
     <div class="hist-wrap">
       <table>
-        <thead><tr><th>Time</th><th>State</th><th>Relay</th><th>Details (V15)</th></tr></thead>
-        <tbody id="histBody"><tr><td colspan="4" class="empty">Waiting for state transitions...</td></tr></tbody>
+        <thead><tr><th>Time</th><th>State</th><th>Relay</th><th>Faults (V17)</th><th>Summary (V15)</th></tr></thead>
+        <tbody id="histBody"><tr><td colspan="5" class="empty">Waiting for transitions...</td></tr></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
-// ---- Virtual pin map (matches pushBlynk() in the firmware) ----
-// V0-V3 cells, V4 current, V5 Tmax, V6 SoC, V7 SoH, V8 "STATE | RELAY",
-// V9 reset (write), V10 risk, V11 imbalance mV, V12 RSSI, V13 queue, V14 LIVE/REPLAY, V15 summary
-const PINS=['v0','v1','v2','v3','v4','v5','v6','v7','v8','v10','v11','v12','v13','v14','v15'];
-const $=id=>document.getElementById(id);
-let timer=null;
+// ---- Virtual pin map (matches pushBlynk() in sketch.ino) ----
+// V0-V3 cells, V4 current, V5 Tmax, V6 SoC, V7 SoH, V8 "STATE|RELAY|W#S#",
+// V9 ACK/RESET (write pulse 1->0), V10 risk, V11 imbalance mV, V12 RSSI,
+// V13 queue depth, V14 LIVE/REPLAY, V15 summary, V16 Wi-Fi health, V17 fault history CSV
+const PINS = ['v0','v1','v2','v3','v4','v5','v6','v7','v8','v10','v11','v12','v13','v14','v15','v16','v17'];
+const VALID_STATES = new Set(['NORMAL','DEGRADED','FAILSAFE','SHUTDOWN']);
+const QUEUE_CAP = 24;
+const MAX_PTS = 60, MAX_HIST = 30;
+const $ = id => document.getElementById(id);
 
-// Trend & history buffers
-const MAX_PTS=60, MAX_HIST=30;
-const histSoc=[], histRisk=[], histImb=[];
-let lastState=null, lastRelay=null, lastSum=null, histRows=[];
+let timer = null, inFlight = false, pollSeq = 0;
+let currentState = '--', armed = false, armTimer = null;
+let lastState = null, lastRelay = null, lastFHist = null, histRows = [];
+const histSoc = [], histRisk = [], histImb = [];
 
-// Build cell rows
-const cellsEl=$('cells');
-for(let i=0;i<4;i++){cellsEl.insertAdjacentHTML('beforeend',`<div class="cell"><b>C${i+1}</b><div class="bar"><i id="cb${i}"></i></div><span id="cv${i}">--</span></div>`);}
-
-// Remember settings
-try{
-  $('token').value=localStorage.getItem('bms_token')||'';
-  $('server').value=localStorage.getItem('bms_server')||'blynk.cloud';
-}catch(e){}
-
-const base=()=>`https://${$('server').value}/external/api`;
-const num=(v,d=1)=>{const n=parseFloat(v);return isNaN(n)?'--':n.toFixed(d)};
-function setBar(id,pct,color){const e=$(id);e.style.width=Math.max(0,Math.min(100,pct))+'%';if(color)e.style.background=color}
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
-
-function toPoints(arr, maxVal){
-  if(arr.length<2) return '';
-  const padL=34, plotW=600-padL;
-  const step=plotW/(MAX_PTS-1);
-  return arr.map((v,i)=>{
-    const x=(padL+i*step).toFixed(1);
-    const clamped=Math.max(0,Math.min(maxVal,isNaN(v)?0:v));
-    const y=(134-(clamped/maxVal)*128).toFixed(1);
-    return `${x},${y}`;
-  }).join(' ');
+// Build cell rows safely via DOM
+const cellsEl = $('cells');
+for (let i = 0; i < 4; i++) {
+  const row = document.createElement('div'); row.className = 'cell';
+  const cid = document.createElement('div'); cid.className = 'cid';
+  const b = document.createElement('b'); b.textContent = 'C' + (i + 1);
+  const tag = document.createElement('span'); tag.id = 'ct' + i;
+  cid.append(b, tag);
+  const bar = document.createElement('div'); bar.className = 'bar';
+  const fill = document.createElement('i'); fill.id = 'cb' + i;
+  bar.appendChild(fill);
+  const val = document.createElement('span'); val.className = 'val'; val.id = 'cv' + i; val.textContent = '--';
+  row.append(cid, bar, val);
+  cellsEl.appendChild(row);
 }
 
-function updateChart(soc, risk, imb){
-  histSoc.push(soc); histRisk.push(risk); histImb.push(imb);
-  if(histSoc.length>MAX_PTS){histSoc.shift();histRisk.shift();histImb.shift();}
-  $('lineSoc').setAttribute('points', toPoints(histSoc, 100));
-  $('lineRisk').setAttribute('points', toPoints(histRisk, 100));
-  $('lineImb').setAttribute('points', toPoints(histImb, 500));
+// Restore saved preferences
+try {
+  $('token').value = localStorage.getItem('bms_token') || '';
+  $('server').value = localStorage.getItem('bms_server') || 'blr1.blynk.cloud';
+  const savedRate = localStorage.getItem('bms_rate');
+  if (savedRate) $('rate').value = savedRate;
+} catch (e) {}
+
+const base = () => `https://${$('server').value}/external/api`;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 1) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '--';
+
+function setBar(id, pct, color) {
+  const e = $(id);
+  const w = (typeof pct === 'number' && isFinite(pct)) ? Math.max(0, Math.min(100, pct)) : 0;
+  e.style.width = w + '%';
+  if (color) e.style.background = color;
 }
 
-function renderHist(){
-  const tb=$('histBody');
-  if(!histRows.length){tb.innerHTML='<tr><td colspan="4" class="empty">Waiting for state transitions...</td></tr>';return;}
-  tb.innerHTML=histRows.map(r=>`<tr><td>${r.t}</td><td><span class="badge ${r.st}" style="font-size:11px;padding:2px 7px">${r.st}</span></td><td>${r.rl}</td><td class="sum">${r.sum}</td></tr>`).join('');
-}
-
-function logEvent(st, rl, sum){
-  if(st===lastState && rl===lastRelay && sum===lastSum) return;
-  lastState=st; lastRelay=rl; lastSum=sum;
-  histRows.unshift({t:new Date().toLocaleTimeString(), st, rl, sum});
-  if(histRows.length>MAX_HIST) histRows.pop();
-  renderHist();
-}
-
-async function poll(){
-  const t=$('token').value.trim(); if(!t) return;
-  try{
-    const [hw,data]=await Promise.all([
-      fetch(`${base()}/isHardwareConnected?token=${t}`).then(r=>r.text()),
-      fetch(`${base()}/get?token=${t}&${PINS.join('&')}`).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status+' — check token/server');return r.json()})
-    ]);
-    $('err').textContent='';
-    const on=hw.trim()==='true';
-    $('dev').className='dot '+(on?'on':'off'); $('devTxt').textContent=on?'device online':'device offline';
-
-    for(let i=0;i<4;i++){
-      const v=parseFloat(data['v'+i]);
-      $('cv'+i).textContent=num(v,3)+' V';
-      const pct=(v-2.8)/(4.25-2.8)*100;
-      setBar('cb'+i,pct,v>4.15||v<3.0?css('--bad'):v>4.1||v<3.1?css('--warn'):css('--ok'));
-    }
-    $('cur').textContent=num(data.v4);
-    $('temp').textContent=num(data.v5);
-    const soc=parseFloat(data.v6);
-    $('soc').textContent=num(soc); setBar('socBar',soc,css('--acc'));
-    $('soh').textContent=num(data.v7,0);
-    const [st,rl]=String(data.v8||'-- | --').split('|').map(s=>s.trim());
-    $('state').textContent=st; $('state').className='badge '+st; $('relay').textContent=rl||'--';
-    const rk=parseFloat(data.v10);
-    $('risk').textContent=num(rk,0); setBar('riskBar',rk,rk>66?css('--bad'):rk>33?css('--warn'):css('--ok'));
-    const imb=parseFloat(data.v11);
-    $('imb').textContent=num(imb,0);
-    $('rssi').textContent=num(data.v12,0);
-    $('q').textContent=num(data.v13,0);
-    $('mode').textContent=data.v14||'--';
-    const sum=data.v15||'--';
-    $('sum').textContent=sum;
-    $('ts').textContent=new Date().toLocaleTimeString();
-
-    updateChart(soc, rk, imb);
-    logEvent(st, rl||'--', sum);
-  }catch(e){
-    $('err').textContent='Error: '+e.message;
-    $('dev').className='dot off'; $('devTxt').textContent='no link';
+function updateCmdButton(st) {
+  currentState = st;
+  if (armed) return;
+  const btn = $('cmdBtn');
+  if (st === 'SHUTDOWN') {
+    btn.textContent = 'RESET (V9)';
+    btn.className = 'danger';
+  } else if (st === 'FAILSAFE') {
+    btn.textContent = 'ACK (V9)';
+    btn.className = 'warn';
+  } else {
+    btn.textContent = 'ACK / RESET (V9)';
+    btn.className = '';
   }
 }
 
-$('go').onclick=()=>{
-  try{localStorage.setItem('bms_token',$('token').value.trim());localStorage.setItem('bms_server',$('server').value)}catch(e){}
-  clearInterval(timer); poll(); timer=setInterval(poll,+$('rate').value);
+function renderFaultChips(csv) {
+  const box = $('faultChips');
+  box.textContent = '';
+  const raw = String(csv || '').trim();
+  if (!raw || raw === 'NONE') {
+    const s = document.createElement('span');
+    s.className = 'chip ok';
+    s.textContent = 'NONE';
+    box.appendChild(s);
+    return;
+  }
+  raw.split(',').map(x => x.trim()).filter(Boolean).slice(0, 6).forEach(name => {
+    const s = document.createElement('span');
+    s.className = 'chip fault';
+    s.textContent = name;
+    box.appendChild(s);
+  });
+}
+
+function toPath(arr, maxVal) {
+  const step = 600 / (MAX_PTS - 1);
+  let d = '', pen = false;
+  for (let i = 0; i < arr.length; i++) {
+    const v = arr[i];
+    if (v === null || !isFinite(v)) { pen = false; continue; }
+    const x = (i * step).toFixed(1);
+    const c = Math.max(0, Math.min(maxVal, v));
+    const y = (124 - (c / maxVal) * 120).toFixed(1);
+    d += (pen ? 'L' : 'M') + x + ',' + y + ' ';
+    pen = true;
+  }
+  return d.trim();
+}
+
+function updateChart(soc, risk, imb) {
+  const s = isFinite(soc) ? soc : null;
+  const r = isFinite(risk) ? risk : null;
+  const im = isFinite(imb) ? imb : null;
+  if (s === null && r === null && im === null) return;
+  histSoc.push(s); histRisk.push(r); histImb.push(im);
+  if (histSoc.length > MAX_PTS) { histSoc.shift(); histRisk.shift(); histImb.shift(); }
+  $('lineSoc').setAttribute('d', toPath(histSoc, 100));
+  $('lineRisk').setAttribute('d', toPath(histRisk, 100));
+  $('lineImb').setAttribute('d', toPath(histImb, 500));
+}
+
+function renderHist() {
+  const tb = $('histBody');
+  tb.textContent = '';
+  if (!histRows.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 5; td.className = 'empty';
+    td.textContent = 'Waiting for transitions...';
+    tr.appendChild(td); tb.appendChild(tr);
+    return;
+  }
+  histRows.forEach(r => {
+    const tr = document.createElement('tr');
+
+    const tdT = document.createElement('td'); tdT.textContent = r.t;
+
+    const tdS = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (VALID_STATES.has(r.st) ? ' ' + r.st : '');
+    badge.style.fontSize = '11px'; badge.style.padding = '2px 7px';
+    badge.textContent = r.st;
+    tdS.appendChild(badge);
+
+    const tdR = document.createElement('td'); tdR.textContent = r.rl;
+    const tdF = document.createElement('td'); tdF.textContent = r.fh;
+    const tdM = document.createElement('td'); tdM.className = 'sum'; tdM.textContent = r.sum;
+
+    tr.append(tdT, tdS, tdR, tdF, tdM);
+    tb.appendChild(tr);
+  });
+}
+
+function logTransition(st, rl, fHist, sum) {
+  if (!VALID_STATES.has(st)) return;
+  if (st === lastState && rl === lastRelay && fHist === lastFHist) return;
+  lastState = st; lastRelay = rl; lastFHist = fHist;
+  histRows.unshift({ t: new Date().toLocaleTimeString(), st, rl, fh: fHist, sum });
+  if (histRows.length > MAX_HIST) histRows.pop();
+  renderHist();
+}
+
+async function poll() {
+  const t = $('token').value.trim();
+  if (!t || inFlight) return;
+  inFlight = true;
+  const seq = ++pollSeq;
+  const enc = encodeURIComponent(t);
+  try {
+    const [hwRes, dataRes] = await Promise.all([
+      fetch(`${base()}/isHardwareConnected?token=${enc}`),
+      fetch(`${base()}/get?token=${enc}&${PINS.join('&')}`)
+    ]);
+    if (!dataRes.ok) throw new Error('HTTP ' + dataRes.status + ' — check token/server');
+    const [hw, data] = await Promise.all([hwRes.text(), dataRes.json()]);
+    if (seq !== pollSeq) return;
+
+    $('err').textContent = '';
+    const on = hw.trim() === 'true';
+    $('dev').className = 'dot ' + (on ? 'on' : 'off');
+    $('devTxt').textContent = on ? 'device online' : 'device offline';
+
+    // Parse V8: "STATE|RELAY|W#S#"
+    const v8Parts = String(data.v8 || '').split('|').map(s => s.trim());
+    const stRaw = (v8Parts[0] || '').toUpperCase();
+    const st = VALID_STATES.has(stRaw) ? stRaw : '--';
+    const rl = v8Parts[1] || '--';
+    const ws = v8Parts[2] || '';
+    const m = ws.match(/^W(\d+)S(\d+)$/i);
+    const weakIdx = m ? +m[1] - 1 : -1;
+    const strongIdx = m ? +m[2] - 1 : -1;
+
+    $('state').textContent = st;
+    $('state').className = 'badge' + (VALID_STATES.has(st) ? ' ' + st : '');
+    $('relay').textContent = rl;
+    $('wsPair').textContent = m ? `Weak: C${weakIdx + 1} · Strong: C${strongIdx + 1}` : '--';
+    updateCmdButton(st);
+
+    // Cells V0-V3 (thresholds match firmware: warn 3.0/4.15, crit 2.8/4.25)
+    let vPack = 0, cellsOk = true;
+    for (let i = 0; i < 4; i++) {
+      const v = parseFloat(data['v' + i]);
+      if (!isFinite(v)) cellsOk = false; else vPack += v;
+      $('cv' + i).textContent = isFinite(v) ? v.toFixed(3) + ' V' : '--';
+      const pct = isFinite(v) ? (v - 2.8) / (4.25 - 2.8) * 100 : 0;
+      const col = !isFinite(v) ? css('--mut')
+                : (v >= 4.25 || v <= 2.8) ? css('--bad')
+                : (v >= 4.15 || v <= 3.0) ? css('--warn')
+                : css('--ok');
+      setBar('cb' + i, pct, col);
+
+      const tagEl = $('ct' + i);
+      const isW = i === weakIdx, isS = i === strongIdx;
+      tagEl.className = isW ? 'tag w' : isS ? 'tag s' : '';
+      tagEl.textContent = (isW && isS) ? 'WS' : isW ? 'W' : isS ? 'S' : '';
+    }
+    $('vpack').textContent = cellsOk ? vPack.toFixed(2) + ' V' : '--';
+
+    // Current V4 & derived power
+    const cur = parseFloat(data.v4);
+    $('cur').textContent = fmt(cur, 1);
+    $('pwr').textContent = (cellsOk && isFinite(cur)) ? (vPack * cur).toFixed(0) + ' W' : '--';
+
+    // Temperature V5
+    const tmax = parseFloat(data.v5);
+    $('temp').textContent = fmt(tmax, 1);
+
+    // SoC V6 & SoH V7
+    const soc = parseFloat(data.v6);
+    $('soc').textContent = fmt(soc, 1);
+    setBar('socBar', soc, isFinite(soc) && soc < 20 ? css('--warn') : css('--acc'));
+    const soh = parseFloat(data.v7);
+    $('soh').textContent = isFinite(soh) ? soh.toFixed(0) + ' %' : '--';
+
+    // Risk V10 & Imbalance V11
+    const rk = parseFloat(data.v10);
+    $('risk').textContent = fmt(rk, 0);
+    setBar('riskBar', rk, rk > 66 ? css('--bad') : rk > 33 ? css('--warn') : css('--ok'));
+    const imb = parseFloat(data.v11);
+    $('imb').textContent = isFinite(imb) ? imb.toFixed(0) + ' mV' : '--';
+
+    // RSSI V12 & Wi-Fi Health V16
+    const rssi = parseFloat(data.v12);
+    $('rssi').textContent = fmt(rssi, 0);
+    const wh = String(data.v16 || '--');
+    const whEl = $('wifiHealth');
+    whEl.textContent = wh;
+    whEl.className = 'sub ' + (wh.includes('GOOD') ? 'ok-txt' : wh.includes('FAIR') ? 'warn-txt' : (wh.includes('POOR') || wh.includes('NONE')) ? 'bad-txt' : '');
+
+    // Queue V13
+    const q = parseFloat(data.v13);
+    $('q').textContent = fmt(q, 0);
+    setBar('qBar', isFinite(q) ? (q / QUEUE_CAP) * 100 : 0, q > 16 ? css('--bad') : q > 8 ? css('--warn') : css('--ok'));
+
+    // Mode V14
+    const mode = String(data.v14 || '--');
+    const modeEl = $('mode');
+    modeEl.textContent = mode;
+    modeEl.className = mode === 'LIVE' ? 'ok-txt' : mode === 'REPLAY' ? 'warn-txt' : '';
+
+    // Summary V15 & Fault History V17
+    const sum = String(data.v15 || '--');
+    const fHist = String(data.v17 || 'NONE');
+    $('sum').textContent = sum;
+    renderFaultChips(fHist);
+    $('ts').textContent = new Date().toLocaleTimeString();
+
+    updateChart(soc, rk, imb);
+    logTransition(st, rl, fHist, sum);
+  } catch (e) {
+    if (seq !== pollSeq) return;
+    $('err').textContent = 'Error: ' + e.message;
+    $('dev').className = 'dot off';
+    $('devTxt').textContent = 'no link';
+  } finally {
+    if (seq === pollSeq) inFlight = false;
+  }
+}
+
+$('go').onclick = () => {
+  const t = $('token').value.trim();
+  try {
+    localStorage.setItem('bms_token', t);
+    localStorage.setItem('bms_server', $('server').value);
+    localStorage.setItem('bms_rate', $('rate').value);
+  } catch (e) {}
+  inFlight = false;
+  clearInterval(timer);
+  poll();
+  timer = setInterval(poll, +$('rate').value);
 };
-$('rate').onchange=()=>{if(timer){clearInterval(timer);timer=setInterval(poll,+$('rate').value)}};
-$('reset').onclick=async()=>{
-  const t=$('token').value.trim(); if(!t) return;
-  if(!window.__armed){window.__armed=true;$('reset').textContent='Click again to confirm';setTimeout(()=>{window.__armed=false;$('reset').textContent='RESET (V9)'},3000);return}
-  window.__armed=false;$('reset').textContent='RESET (V9)';
-  try{await fetch(`${base()}/update?token=${t}&v9=1`);}catch(e){$('err').textContent='Reset failed: '+e.message}
+
+$('rate').onchange = () => {
+  try { localStorage.setItem('bms_rate', $('rate').value); } catch (e) {}
+  if (timer) { clearInterval(timer); timer = setInterval(poll, +$('rate').value); }
 };
-$('clearChart').onclick=()=>{histSoc.length=0;histRisk.length=0;histImb.length=0;['lineSoc','lineRisk','lineImb'].forEach(id=>$(id).setAttribute('points',''));};
-$('clearHist').onclick=()=>{histRows=[];lastState=null;lastRelay=null;lastSum=null;renderHist();};
-if($('token').value) $('go').click();
+
+$('cmdBtn').onclick = async () => {
+  const t = $('token').value.trim();
+  if (!t) return;
+  const action = currentState === 'SHUTDOWN' ? 'RESET' : 'ACK';
+  if (!armed) {
+    armed = true;
+    $('cmdBtn').textContent = `Confirm ${action}?`;
+    armTimer = setTimeout(() => { armed = false; updateCmdButton(currentState); }, 3000);
+    return;
+  }
+  clearTimeout(armTimer);
+  armed = false;
+  updateCmdButton(currentState);
+  const enc = encodeURIComponent(t);
+  try {
+    const res = await fetch(`${base()}/update?token=${enc}&v9=1`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    $('cmdNote').textContent = `Sent ${action} (V9=1 → 0)`;
+    setTimeout(() => { fetch(`${base()}/update?token=${enc}&v9=0`).catch(() => {}); }, 400);
+    setTimeout(() => { $('cmdNote').textContent = ''; }, 3000);
+  } catch (e) {
+    $('err').textContent = `${action} failed: ${e.message}`;
+  }
+};
+
+$('clearChart').onclick = () => {
+  histSoc.length = 0; histRisk.length = 0; histImb.length = 0;
+  ['lineSoc','lineRisk','lineImb'].forEach(id => $(id).setAttribute('d', ''));
+};
+$('clearHist').onclick = () => {
+  histRows = []; lastState = null; lastRelay = null; lastFHist = null;
+  renderHist();
+};
+
+if ($('token').value) $('go').click();
 </script>
 </body>
 </html>
