@@ -20,15 +20,23 @@ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:w
 .bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:8px}
 .bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .35s,background .35s}
 .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px;color:#fff;background:var(--mut)}
-.NORMAL{background:var(--ok)}.DEGRADED{background:var(--warn)}.FAILSAFE{background:#ff6d00}.SHUTDOWN{background:var(--bad)}
+.NORMAL,.ML_NOMINAL{background:var(--ok)}
+.DEGRADED,.ML_IMB_DRIFT{background:var(--warn);color:#111}
+.FAILSAFE,.ML_THERMAL{background:#ff6d00}
+.ML_SENSOR{background:var(--acc)}
+.SHUTDOWN,.ML_CRITICAL{background:var(--bad)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
 .dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
 .cell{display:flex;align-items:center;gap:8px;margin-top:10px}
 .cell .cid{width:54px;font-weight:600;display:flex;align-items:center;gap:4px}
 .tag{font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px;color:#fff}
-.tag.w{background:var(--warn)}.tag.s{background:var(--acc)}
+.tag.w{background:var(--warn);color:#111}.tag.s{background:var(--acc)}
 .cell .bar{flex:1;margin:0}
-.cell .val{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.cell .val{width:66px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.limit-row{display:flex;align-items:center;gap:8px;margin-top:9px}
+.limit-row .lkey{width:34px;font-weight:600;font-size:12px;color:var(--mut)}
+.limit-row .bar{flex:1;margin:0}
+.limit-row .lval{width:68px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
 .chip.fault{border-color:var(--bad);color:var(--bad)}
@@ -53,13 +61,13 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .sw{width:12px;height:3px;border-radius:2px;display:inline-block}
-.hist-wrap{max-height:200px;overflow-y:auto;margin-top:8px;border:1px solid var(--bd);border-radius:8px}
+.hist-wrap{max-height:220px;overflow-y:auto;margin-top:8px;border:1px solid var(--bd);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
 th{background:var(--bg);color:var(--mut);position:sticky;top:0;font-weight:600}
 tr:last-child td{border-bottom:0}
 .empty{color:var(--mut);text-align:center;padding:12px}
-.ok-txt{color:var(--ok)}.warn-txt{color:var(--warn)}.bad-txt{color:var(--bad)}
+.ok-txt{color:var(--ok)}.warn-txt{color:var(--warn)}.bad-txt{color:var(--bad)}.acc-txt{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -72,7 +80,7 @@ tr:last-child td{border-bottom:0}
   <input id="token" type="password" placeholder="Blynk Auth Token" autocomplete="off">
   <select id="server">
     <option value="blynk.cloud">blynk.cloud</option>
-    <option value="blr1.blynk.cloud">blr1.blynk.cloud (Bangalore)</option>
+    <option value="blr1.blynk.cloud" selected>blr1.blynk.cloud (Bangalore)</option>
     <option value="sgp1.blynk.cloud">sgp1.blynk.cloud (Singapore)</option>
     <option value="fra1.blynk.cloud">fra1.blynk.cloud (Frankfurt)</option>
     <option value="lon1.blynk.cloud">lon1.blynk.cloud (London)</option>
@@ -111,7 +119,39 @@ tr:last-child td{border-bottom:0}
   </div>
 </div>
 
-<div class="grid">
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <div class="lbl">TinyML Gatekeeper (V18 / V19)</div>
+      <b class="sub" style="margin:0"><span id="mlConf">--</span>%</b>
+    </div>
+    <div class="big"><span class="badge" id="mlClass">--</span></div>
+    <div class="bar"><i id="mlBar"></i></div>
+    <div class="sub" id="mlSub">Waiting for inference...</div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-top:0">
+      <div class="lbl">Derating &amp; Isolation (V20)</div>
+      <span class="sum" id="v20Raw" style="font-size:11px;color:var(--mut)">--</span>
+    </div>
+    <div class="limit-row">
+      <span class="lkey">DCL</span>
+      <div class="bar"><i id="dclBar"></i></div>
+      <span class="lval" id="dclVal">--</span>
+    </div>
+    <div class="limit-row">
+      <span class="lkey">CCL</span>
+      <div class="bar"><i id="cclBar"></i></div>
+      <span class="lval" id="cclVal">--</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lbl">HV Isolation</span>
+      <b id="isoVal" style="font-variant-numeric:tabular-nums">--</b>
+    </div>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
   <div class="card">
     <div class="lbl">Current (V4)</div>
     <div class="big"><span id="cur">--</span><span class="unit">A</span></div>
@@ -120,7 +160,7 @@ tr:last-child td{border-bottom:0}
   <div class="card">
     <div class="lbl">Max temperature (V5)</div>
     <div class="big"><span id="temp">--</span><span class="unit">°C</span></div>
-    <div class="sub">Warn 50 °C · Crit 60 °C</div>
+    <div class="sub" id="tempSub">Warn 50 °C · Crit 60 °C</div>
   </div>
   <div class="card">
     <div class="lbl">Wi-Fi RSSI (V12 / V16)</div>
@@ -182,32 +222,45 @@ tr:last-child td{border-bottom:0}
 
   <div class="card">
     <div class="row" style="margin-top:0">
-      <div class="lbl">State, Relay &amp; Fault Transitions</div>
+      <div class="lbl">State, Relay, TinyML &amp; Fault Transitions</div>
       <button class="ghost" id="clearHist">Clear</button>
     </div>
     <div class="hist-wrap">
       <table>
-        <thead><tr><th>Time</th><th>State</th><th>Relay</th><th>Faults (V17)</th><th>Summary (V15)</th></tr></thead>
-        <tbody id="histBody"><tr><td colspan="5" class="empty">Waiting for transitions...</td></tr></tbody>
+        <thead><tr><th>Time</th><th>State</th><th>Relay</th><th>ML (V18/19)</th><th>Faults (V17)</th><th>Summary (V15)</th></tr></thead>
+        <tbody id="histBody"><tr><td colspan="6" class="empty">Waiting for transitions...</td></tr></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
-// ---- Virtual pin map (matches pushBlynk() in sketch.ino) ----
+// ---- Virtual pin map (matches BlynkScheduler in sketch.ino) ----
 // V0-V3 cells, V4 current, V5 Tmax, V6 SoC, V7 SoH, V8 "STATE|RELAY|W#S#",
-// V9 ACK/RESET (write pulse 1->0), V10 risk, V11 imbalance mV, V12 RSSI,
-// V13 queue depth, V14 LIVE/REPLAY, V15 summary, V16 Wi-Fi health, V17 fault history CSV
-const PINS = ['v0','v1','v2','v3','v4','v5','v6','v7','v8','v10','v11','v12','v13','v14','v15','v16','v17'];
+// V9 ACK/RESET (inbound pulse 1->0), V10 risk, V11 imbalance mV, V12 RSSI,
+// V13 queue depth, V14 LIVE/BURST/REPLAY, V15 summary, V16 Wi-Fi health,
+// V17 fault history CSV, V18 ML class (0..4), V19 ML confidence (%),
+// V20 "DCL:<A>|CCL:<A>|ISO:<ohm/V>"
+const PINS = [
+  'v0','v1','v2','v3','v4','v5','v6','v7','v8',
+  'v10','v11','v12','v13','v14','v15','v16','v17','v18','v19','v20'
+];
 const VALID_STATES = new Set(['NORMAL','DEGRADED','FAILSAFE','SHUTDOWN']);
+const ML_CLASSES = ['NOMINAL','IMB_DRIFT','THERMAL','SENSOR','CRITICAL'];
+const ML_DESC = {
+  NOMINAL:   'All signals within normal margin',
+  IMB_DRIFT: 'Cell imbalance drifting above threshold',
+  THERMAL:   'Elevated temperature or rapid dT/dt',
+  SENSOR:    'Jump, freeze, or range anomaly detected',
+  CRITICAL:  'Critical fault or safety lockout active'
+};
 const QUEUE_CAP = 24;
-const MAX_PTS = 60, MAX_HIST = 30;
+const MAX_PTS = 60, MAX_HIST = 30, FETCH_TO_MS = 5000;
 const $ = id => document.getElementById(id);
 
-let timer = null, inFlight = false, pollSeq = 0;
+let timer = null, inFlight = false, pollSeq = 0, activeCtrl = null;
 let currentState = '--', armed = false, armTimer = null;
-let lastState = null, lastRelay = null, lastFHist = null, histRows = [];
+let lastState = null, lastRelay = null, lastFHist = null, lastMlName = null, histRows = [];
 const histSoc = [], histRisk = [], histImb = [];
 
 // Build cell rows safely via DOM
@@ -236,13 +289,26 @@ try {
 
 const base = () => `https://${$('server').value}/external/api`;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt = (v, d = 1) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '--';
+const fmt = (v, d = 1) => {
+  if (typeof v !== 'number' || !isFinite(v)) return '--';
+  const clean = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v;
+  return clean.toFixed(d);
+};
 
 function setBar(id, pct, color) {
   const e = $(id);
   const w = (typeof pct === 'number' && isFinite(pct)) ? Math.max(0, Math.min(100, pct)) : 0;
   e.style.width = w + '%';
   if (color) e.style.background = color;
+}
+
+function mlColor(name) {
+  if (name === 'NOMINAL') return css('--ok');
+  if (name === 'IMB_DRIFT') return css('--warn');
+  if (name === 'THERMAL') return '#ff6d00';
+  if (name === 'SENSOR') return css('--acc');
+  if (name === 'CRITICAL') return css('--bad');
+  return css('--mut');
 }
 
 function updateCmdButton(st) {
@@ -313,7 +379,7 @@ function renderHist() {
   if (!histRows.length) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 5; td.className = 'empty';
+    td.colSpan = 6; td.className = 'empty';
     td.textContent = 'Waiting for transitions...';
     tr.appendChild(td); tb.appendChild(tr);
     return;
@@ -331,19 +397,38 @@ function renderHist() {
     tdS.appendChild(badge);
 
     const tdR = document.createElement('td'); tdR.textContent = r.rl;
-    const tdF = document.createElement('td'); tdF.textContent = r.fh;
-    const tdM = document.createElement('td'); tdM.className = 'sum'; tdM.textContent = r.sum;
 
-    tr.append(tdT, tdS, tdR, tdF, tdM);
+    const tdM = document.createElement('td');
+    if (r.ml && r.ml !== '--') {
+      const mb = document.createElement('span');
+      mb.className = 'badge ML_' + r.ml;
+      mb.style.fontSize = '10.5px'; mb.style.padding = '2px 6px';
+      mb.textContent = r.ml;
+      tdM.appendChild(mb);
+      if (isFinite(r.mc)) {
+        const sp = document.createElement('span');
+        sp.className = 'sub';
+        sp.style.marginLeft = '4px';
+        sp.textContent = r.mc.toFixed(0) + '%';
+        tdM.appendChild(sp);
+      }
+    } else {
+      tdM.textContent = '--';
+    }
+
+    const tdF = document.createElement('td'); tdF.textContent = r.fh;
+    const tdSum = document.createElement('td'); tdSum.className = 'sum'; tdSum.textContent = r.sum;
+
+    tr.append(tdT, tdS, tdR, tdM, tdF, tdSum);
     tb.appendChild(tr);
   });
 }
 
-function logTransition(st, rl, fHist, sum) {
+function logTransition(st, rl, mlName, mlConf, fHist, sum) {
   if (!VALID_STATES.has(st)) return;
-  if (st === lastState && rl === lastRelay && fHist === lastFHist) return;
-  lastState = st; lastRelay = rl; lastFHist = fHist;
-  histRows.unshift({ t: new Date().toLocaleTimeString(), st, rl, fh: fHist, sum });
+  if (st === lastState && rl === lastRelay && fHist === lastFHist && mlName === lastMlName) return;
+  lastState = st; lastRelay = rl; lastFHist = fHist; lastMlName = mlName;
+  histRows.unshift({ t: new Date().toLocaleTimeString(), st, rl, ml: mlName, mc: mlConf, fh: fHist, sum });
   if (histRows.length > MAX_HIST) histRows.pop();
   renderHist();
 }
@@ -353,14 +438,20 @@ async function poll() {
   if (!t || inFlight) return;
   inFlight = true;
   const seq = ++pollSeq;
+  const ctrl = new AbortController();
+  activeCtrl = ctrl;
+  const to = setTimeout(() => ctrl.abort(), FETCH_TO_MS);
   const enc = encodeURIComponent(t);
   try {
     const [hwRes, dataRes] = await Promise.all([
-      fetch(`${base()}/isHardwareConnected?token=${enc}`),
-      fetch(`${base()}/get?token=${enc}&${PINS.join('&')}`)
+      fetch(`${base()}/isHardwareConnected?token=${enc}`, { signal: ctrl.signal }),
+      fetch(`${base()}/get?token=${enc}&${PINS.join('&')}`, { signal: ctrl.signal })
     ]);
     if (!dataRes.ok) throw new Error('HTTP ' + dataRes.status + ' — check token/server');
-    const [hw, data] = await Promise.all([hwRes.text(), dataRes.json()]);
+    const [hw, data] = await Promise.all([
+      hwRes.ok ? hwRes.text() : Promise.resolve(''),
+      dataRes.json()
+    ]);
     if (seq !== pollSeq) return;
 
     $('err').textContent = '';
@@ -389,12 +480,13 @@ async function poll() {
     for (let i = 0; i < 4; i++) {
       const v = parseFloat(data['v' + i]);
       if (!isFinite(v)) cellsOk = false; else vPack += v;
-      $('cv' + i).textContent = isFinite(v) ? v.toFixed(3) + ' V' : '--';
+      const valEl = $('cv' + i);
+      valEl.textContent = isFinite(v) ? v.toFixed(3) + ' V' : '--';
+      const isCrit = isFinite(v) && (v >= 4.25 || v <= 2.8);
+      const isWarn = isFinite(v) && !isCrit && (v >= 4.15 || v <= 3.0);
+      valEl.className = 'val ' + (isCrit ? 'bad-txt' : isWarn ? 'warn-txt' : '');
       const pct = isFinite(v) ? (v - 2.8) / (4.25 - 2.8) * 100 : 0;
-      const col = !isFinite(v) ? css('--mut')
-                : (v >= 4.25 || v <= 2.8) ? css('--bad')
-                : (v >= 4.15 || v <= 3.0) ? css('--warn')
-                : css('--ok');
+      const col = !isFinite(v) ? css('--mut') : isCrit ? css('--bad') : isWarn ? css('--warn') : css('--ok');
       setBar('cb' + i, pct, col);
 
       const tagEl = $('ct' + i);
@@ -407,11 +499,18 @@ async function poll() {
     // Current V4 & derived power
     const cur = parseFloat(data.v4);
     $('cur').textContent = fmt(cur, 1);
-    $('pwr').textContent = (cellsOk && isFinite(cur)) ? (vPack * cur).toFixed(0) + ' W' : '--';
+    $('pwr').textContent = (cellsOk && isFinite(cur)) ? fmt(vPack * cur, 0) + ' W' : '--';
 
     // Temperature V5
     const tmax = parseFloat(data.v5);
-    $('temp').textContent = fmt(tmax, 1);
+    const tempEl = $('temp');
+    tempEl.textContent = fmt(tmax, 1);
+    tempEl.className = isFinite(tmax)
+      ? (tmax >= 60 ? 'bad-txt' : tmax >= 50 ? 'warn-txt' : tmax < 0 ? 'acc-txt' : '')
+      : '';
+    $('tempSub').textContent = (isFinite(tmax) && tmax < 0)
+      ? 'Sub-zero · Charge lockout (CCL=0)'
+      : 'Warn 50 °C · Crit 60 °C';
 
     // SoC V6 & SoH V7
     const soc = parseFloat(data.v6);
@@ -427,9 +526,40 @@ async function poll() {
     const imb = parseFloat(data.v11);
     $('imb').textContent = isFinite(imb) ? imb.toFixed(0) + ' mV' : '--';
 
+    // TinyML V18 (0..4) & V19 (0..100%)
+    const mlRaw = data.v18;
+    const mlIdx = (mlRaw !== undefined && mlRaw !== null && String(mlRaw).trim() !== '')
+      ? parseInt(mlRaw, 10) : NaN;
+    const mlName = (Number.isInteger(mlIdx) && mlIdx >= 0 && mlIdx < ML_CLASSES.length)
+      ? ML_CLASSES[mlIdx] : '--';
+    const mlConf = parseFloat(data.v19);
+    const mlEl = $('mlClass');
+    mlEl.textContent = mlName;
+    mlEl.className = 'badge' + (mlName !== '--' ? ' ML_' + mlName : '');
+    $('mlConf').textContent = isFinite(mlConf) ? mlConf.toFixed(0) : '--';
+    setBar('mlBar', mlConf, mlColor(mlName));
+    $('mlSub').textContent = ML_DESC[mlName] || 'Waiting for inference...';
+
+    // Derating & Isolation V20: "DCL:100|CCL:50|ISO:500"
+    const v20 = String(data.v20 || '');
+    $('v20Raw').textContent = v20 || '--';
+    const dclM = v20.match(/DCL:(-?\d+(?:\.\d+)?)/i);
+    const cclM = v20.match(/CCL:(-?\d+(?:\.\d+)?)/i);
+    const isoM = v20.match(/ISO:(-?\d+(?:\.\d+)?)/i);
+    const dcl = dclM ? parseFloat(dclM[1]) : NaN;
+    const ccl = cclM ? parseFloat(cclM[1]) : NaN;
+    const iso = isoM ? parseFloat(isoM[1]) : NaN;
+    $('dclVal').textContent = isFinite(dcl) ? `${dcl.toFixed(0)} A` : '--';
+    setBar('dclBar', isFinite(dcl) ? dcl : 0, !isFinite(dcl) ? css('--mut') : dcl <= 0 ? css('--bad') : dcl < 60 ? css('--warn') : css('--ok'));
+    $('cclVal').textContent = isFinite(ccl) ? `${ccl.toFixed(0)} A` : '--';
+    setBar('cclBar', isFinite(ccl) ? (ccl / 50) * 100 : 0, !isFinite(ccl) ? css('--mut') : ccl <= 0 ? css('--bad') : ccl < 30 ? css('--warn') : css('--ok'));
+    const isoEl = $('isoVal');
+    isoEl.textContent = isFinite(iso) ? `${iso.toFixed(0)} Ω/V` : '--';
+    isoEl.className = isFinite(iso) ? (iso < 100 ? 'bad-txt' : iso < 250 ? 'warn-txt' : 'ok-txt') : '';
+
     // RSSI V12 & Wi-Fi Health V16
     const rssi = parseFloat(data.v12);
-    $('rssi').textContent = fmt(rssi, 0);
+    $('rssi').textContent = (isFinite(rssi) && rssi > -100) ? rssi.toFixed(0) : '--';
     const wh = String(data.v16 || '--');
     const whEl = $('wifiHealth');
     whEl.textContent = wh;
@@ -440,11 +570,11 @@ async function poll() {
     $('q').textContent = fmt(q, 0);
     setBar('qBar', isFinite(q) ? (q / QUEUE_CAP) * 100 : 0, q > 16 ? css('--bad') : q > 8 ? css('--warn') : css('--ok'));
 
-    // Mode V14
-    const mode = String(data.v14 || '--');
+    // Mode V14: LIVE / BURST / REPLAY
+    const mode = String(data.v14 || '--').toUpperCase();
     const modeEl = $('mode');
     modeEl.textContent = mode;
-    modeEl.className = mode === 'LIVE' ? 'ok-txt' : mode === 'REPLAY' ? 'warn-txt' : '';
+    modeEl.className = mode === 'LIVE' ? 'ok-txt' : mode === 'BURST' ? 'acc-txt' : mode === 'REPLAY' ? 'warn-txt' : '';
 
     // Summary V15 & Fault History V17
     const sum = String(data.v15 || '--');
@@ -454,14 +584,15 @@ async function poll() {
     $('ts').textContent = new Date().toLocaleTimeString();
 
     updateChart(soc, rk, imb);
-    logTransition(st, rl, fHist, sum);
+    logTransition(st, rl, mlName, mlConf, fHist, sum);
   } catch (e) {
     if (seq !== pollSeq) return;
-    $('err').textContent = 'Error: ' + e.message;
+    $('err').textContent = 'Error: ' + (e.name === 'AbortError' ? `request timed out (${FETCH_TO_MS / 1000} s)` : e.message);
     $('dev').className = 'dot off';
     $('devTxt').textContent = 'no link';
   } finally {
-    if (seq === pollSeq) inFlight = false;
+    clearTimeout(to);
+    if (seq === pollSeq) { inFlight = false; activeCtrl = null; }
   }
 }
 
@@ -472,6 +603,7 @@ $('go').onclick = () => {
     localStorage.setItem('bms_server', $('server').value);
     localStorage.setItem('bms_rate', $('rate').value);
   } catch (e) {}
+  if (activeCtrl) activeCtrl.abort();
   inFlight = false;
   clearInterval(timer);
   poll();
@@ -513,7 +645,7 @@ $('clearChart').onclick = () => {
   ['lineSoc','lineRisk','lineImb'].forEach(id => $(id).setAttribute('d', ''));
 };
 $('clearHist').onclick = () => {
-  histRows = []; lastState = null; lastRelay = null; lastFHist = null;
+  histRows = []; lastState = null; lastRelay = null; lastFHist = null; lastMlName = null;
   renderHist();
 };
 
