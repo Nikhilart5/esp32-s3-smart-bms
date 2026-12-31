@@ -7,7 +7,7 @@
 **Wokwi Simulation:** https://wokwi.com/projects/484033294018232321  
 
 ## 1. Repository & Documentation
-- [x] All documentation files included (`README.md`, `ASSUMPTIONS.md`, `BUG_LOG.md`, `LOG.md`, `SELF_ATTESTATION.md`).
+- [x] All documentation files included (`README.md`, `ASSUMPTIONS.md`, `BUG_LOG.md`, `verification_log.md`, `SELF_ATTESTATION.md`).
 - [x] Visual evidence included (`BMS SCREENSHOTS.docx`, 36 captures with Blynk auth token masked).
 - [x] `BUG_LOG.md` updated with resolved fixes (`BUG-01`–`BUG-05`) and open low/cosmetic items (`BUG-06`–`BUG-10`).
 - [x] `ASSUMPTIONS.md` discloses simulation boundaries (`>4S` scaling reuses `C1`, staggered pins, 60 s risk window, `SIM_INJECT` guard).
@@ -27,4 +27,4 @@
 - [ ] OLED Page 2 active `*` cell-balancing indicator screenshot.
 - [ ] `#37` pre-hardware compile check with `#define SIM_INJECT 0`.
 
-**Attestation:** I confirm that the work submitted in this repository is my own completed work, every checked item above is directly supported by the attached Serial logs (`LOG.md`) and screenshots (`BMS SCREENSHOTS.docx`), and remaining minor spot checks are explicitly listed.
+**Attestation:** I confirm that the work submitted in this repository is my own completed work, every checked item above is directly supported by the attached Serial logs (`verification_log.md`) and screenshots (`BMS SCREENSHOTS.docx`), and remaining minor spot checks are explicitly listed.
